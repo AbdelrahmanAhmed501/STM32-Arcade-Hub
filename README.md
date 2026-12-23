@@ -9,7 +9,7 @@
 ![Web Serial](https://img.shields.io/badge/Web-Web%20Serial%20API-4285F4?logo=googlechrome&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
-**[Project website](https://abdelrahmanahmed501.github.io/STM32-Arcade-Hub/)** &nbsp;·&nbsp; **[Web controller](https://abdelrahmanahmed501.github.io/STM32-Arcade-Hub/web/)** &nbsp;·&nbsp; **[3D enclosure viewer](https://abdelrahmanahmed501.github.io/STM32-Arcade-Hub/cad/viewer/)** &nbsp;·&nbsp; **[Air hockey video](media/videos/air-hockey-match.mp4)**
+**[Project website](https://abdelrahmanahmed501.github.io/STM32-Arcade-Hub/)** &nbsp;·&nbsp; **[Web controller](https://abdelrahmanahmed501.github.io/STM32-Arcade-Hub/web/)** &nbsp;·&nbsp; **[3D enclosure viewer](https://abdelrahmanahmed501.github.io/STM32-Arcade-Hub/cad/viewer/)** &nbsp;·&nbsp; **[Demo video](https://youtube.com/shorts/1wsWyJH2WA8)**
 
 *Cairo University, Faculty of Engineering · CMPS201 Microprocessors · Fall 2026*
 
@@ -36,6 +36,10 @@ Next to the arcade are **two RC cars**, each with its own Black Pill, Bluetooth 
 <img src="media/gifs/air-hockey.gif" height="230" alt="An air hockey match on the table">
 <img src="media/gifs/skee-ball.gif" height="230" alt="A skee-ball throw scoring">
 </p>
+
+## Demo video
+
+<p align="center"><a href="https://youtube.com/shorts/1wsWyJH2WA8"><img src="media/video-thumbnail.jpg" width="720" alt="Watch the STM32 Arcade Hub demo on YouTube"></a></p>
 
 ## Skills demonstrated
 
@@ -261,7 +265,7 @@ Full pinouts and wiring are in [`docs/hardware.md`](docs/hardware.md).
 
 **Videos:**
 
-- [Air hockey match](media/videos/air-hockey-match.mp4)
+- [Full demo on YouTube](https://youtube.com/shorts/1wsWyJH2WA8)
 - [START / RESET and the fan](media/videos/air-hockey-start-reset.mp4)
 - [Skee-ball](media/videos/skee-ball-demo.mp4)
 
