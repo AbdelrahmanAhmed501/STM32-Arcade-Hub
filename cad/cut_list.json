@@ -1,0 +1,455 @@
+{
+ "sheets": [
+  {
+   "assemblies": [
+    "Air hockey table",
+    "Mini arcade cabinet",
+    "Tabletop skee-ball"
+   ],
+   "sheet": "MDF-1",
+   "material": "3 mm MDF",
+   "file": "Sheet_MDF-1_struct",
+   "pieces": 15,
+   "cut_m": 12.95,
+   "pierces": 81,
+   "engrave_m": 0.09,
+   "minutes": 16.5,
+   "fill": 91.4,
+   "size": "900 x 600"
+  },
+  {
+   "assemblies": [
+    "Air hockey table",
+    "Tabletop skee-ball"
+   ],
+   "sheet": "MDF-2",
+   "material": "3 mm MDF",
+   "file": "Sheet_MDF-2_struct",
+   "pieces": 22,
+   "cut_m": 11.3,
+   "pierces": 49,
+   "engrave_m": 0.21,
+   "minutes": 14.3,
+   "fill": 88.0,
+   "size": "900 x 600"
+  },
+  {
+   "assemblies": [
+    "Mini arcade cabinet",
+    "Tabletop skee-ball"
+   ],
+   "sheet": "MDF-3",
+   "material": "3 mm MDF",
+   "file": "Sheet_MDF-3_struct",
+   "pieces": 23,
+   "cut_m": 14.1,
+   "pierces": 99,
+   "engrave_m": 0.36,
+   "minutes": 18.1,
+   "fill": 66.5,
+   "size": "900 x 600"
+  },
+  {
+   "assemblies": [
+    "Air hockey table"
+   ],
+   "sheet": "ACR-1",
+   "material": "3 mm clear cast acrylic (air hockey playing surface + pucks)",
+   "file": "Sheet_ACR-1_clear",
+   "pieces": 5,
+   "cut_m": 2.94,
+   "pierces": 168,
+   "engrave_m": 0.09,
+   "minutes": 5.9,
+   "fill": 79.7,
+   "size": "520 x 350"
+  }
+ ],
+ "parts": [
+  {
+   "assembly": "Air hockey table",
+   "id": "AH-01",
+   "name": "Plenum base",
+   "qty": 1,
+   "size": "500.0 x 280.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-2"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Air hockey table",
+   "id": "AH-02",
+   "name": "Long wall + rail, scoreboard side",
+   "qty": 1,
+   "size": "500.0 x 73.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-1"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Air hockey table",
+   "id": "AH-03",
+   "name": "Long wall + rail, far side",
+   "qty": 1,
+   "size": "500.0 x 73.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-1"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Air hockey table",
+   "id": "AH-04",
+   "name": "End wall + rail with goal slot",
+   "qty": 2,
+   "size": "280.0 x 73.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-1"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Air hockey table",
+   "id": "AH-05",
+   "name": "Playing surface (clear)",
+   "qty": 1,
+   "size": "500.0 x 280.0",
+   "material": "clear",
+   "sheets": [
+    "ACR-1"
+   ],
+   "notes": "18 x 9 = 162 air holes, 25 mm pitch"
+  },
+  {
+   "assembly": "Air hockey table",
+   "id": "AH-06",
+   "name": "Goal box back",
+   "qty": 2,
+   "size": "110.0 x 32.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-2"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Air hockey table",
+   "id": "AH-07",
+   "name": "Goal box side (IR sensor hole)",
+   "qty": 4,
+   "size": "48.0 x 32.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-1",
+    "MDF-2"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Air hockey table",
+   "id": "AH-08",
+   "name": "Goal box floor",
+   "qty": 2,
+   "size": "45.0 x 110.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-2"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Air hockey table",
+   "id": "AH-09",
+   "name": "Scoreboard front (START + RESET)",
+   "qty": 1,
+   "size": "130.0 x 40.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-2"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Air hockey table",
+   "id": "AH-10",
+   "name": "Scoreboard top (display)",
+   "qty": 1,
+   "size": "130.0 x 43.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-2"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Air hockey table",
+   "id": "AH-11",
+   "name": "Scoreboard side",
+   "qty": 2,
+   "size": "43.0 x 40.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-2"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Air hockey table",
+   "id": "AH-12",
+   "name": "Puck disc, acrylic (glue 2 per puck = 6 mm)",
+   "qty": 4,
+   "size": "35.0 x 35.0",
+   "material": "clear",
+   "sheets": [
+    "ACR-1"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Mini arcade cabinet",
+   "id": "AR-01",
+   "name": "Side panel (x2, identical)",
+   "qty": 2,
+   "size": "170.0 x 215.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-3"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Mini arcade cabinet",
+   "id": "AR-02",
+   "name": "Base",
+   "qty": 1,
+   "size": "156.0 x 162.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-3"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Mini arcade cabinet",
+   "id": "AR-03",
+   "name": "Top",
+   "qty": 1,
+   "size": "156.0 x 57.3",
+   "material": "struct",
+   "sheets": [
+    "MDF-1"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Mini arcade cabinet",
+   "id": "AR-04",
+   "name": "Screen panel",
+   "qty": 1,
+   "size": "156.0 x 136.1",
+   "material": "struct",
+   "sheets": [
+    "MDF-3"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Mini arcade cabinet",
+   "id": "AR-05",
+   "name": "Control deck",
+   "qty": 1,
+   "size": "156.0 x 96.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-3"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Mini arcade cabinet",
+   "id": "AR-06",
+   "name": "Kick panel",
+   "qty": 1,
+   "size": "156.0 x 49.6",
+   "material": "struct",
+   "sheets": [
+    "MDF-1"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Tabletop skee-ball",
+   "id": "SK-01",
+   "name": "Side panel (x2, identical)",
+   "qty": 2,
+   "size": "600.0 x 288.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-1"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Tabletop skee-ball",
+   "id": "SK-02",
+   "name": "Base",
+   "qty": 1,
+   "size": "226.0 x 596.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-2"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Tabletop skee-ball",
+   "id": "SK-03",
+   "name": "Back panel",
+   "qty": 1,
+   "size": "226.0 x 274.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-3"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Tabletop skee-ball",
+   "id": "SK-04",
+   "name": "Hood",
+   "qty": 1,
+   "size": "226.0 x 248.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-3"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Tabletop skee-ball",
+   "id": "SK-05",
+   "name": "Score marquee",
+   "qty": 1,
+   "size": "226.0 x 53.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-2"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Tabletop skee-ball",
+   "id": "SK-06",
+   "name": "Lane",
+   "qty": 1,
+   "size": "226.0 x 304.6",
+   "material": "struct",
+   "sheets": [
+    "MDF-2"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Tabletop skee-ball",
+   "id": "SK-07",
+   "name": "Kicker",
+   "qty": 1,
+   "size": "226.0 x 40.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-1"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Tabletop skee-ball",
+   "id": "SK-08",
+   "name": "Target board",
+   "qty": 1,
+   "size": "226.0 x 260.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-3"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Tabletop skee-ball",
+   "id": "SK-09",
+   "name": "Ball stop",
+   "qty": 1,
+   "size": "226.0 x 53.5",
+   "material": "struct",
+   "sheets": [
+    "MDF-2"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Tabletop skee-ball",
+   "id": "SK-10",
+   "name": "Ball collector floor",
+   "qty": 1,
+   "size": "226.0 x 290.4",
+   "material": "struct",
+   "sheets": [
+    "MDF-2"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Tabletop skee-ball",
+   "id": "SK-11",
+   "name": "IR sensor bracket",
+   "qty": 10,
+   "size": "48.0 x 25.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-1",
+    "MDF-2"
+   ],
+   "notes": ""
+  },
+  {
+   "assembly": "Tabletop skee-ball",
+   "id": "SK-12",
+   "name": "Hole rim ring (glue 3 per hole)",
+   "qty": 15,
+   "size": "56.0 x 56.0",
+   "material": "struct",
+   "sheets": [
+    "MDF-3"
+   ],
+   "notes": ""
+  }
+ ],
+ "checks": [
+  {
+   "assembly": "Air hockey table",
+   "bridge_issues": [],
+   "interference": [],
+   "parts": 12,
+   "pieces": 22
+  },
+  {
+   "assembly": "Mini arcade cabinet",
+   "bridge_issues": [],
+   "interference": [],
+   "parts": 6,
+   "pieces": 7
+  },
+  {
+   "assembly": "Tabletop skee-ball",
+   "bridge_issues": [],
+   "interference": [],
+   "parts": 12,
+   "pieces": 36
+  }
+ ]
+}

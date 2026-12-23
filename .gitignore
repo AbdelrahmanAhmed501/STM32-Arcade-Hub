@@ -1,0 +1,35 @@
+# Keil uVision build output and per-user files
+Objects/
+Listings/
+DebugConfig/
+RTE/
+*.uvguix.*
+*.uvoptx
+*.o
+*.d
+*.crf
+*.axf
+*.hex
+*.bin
+*.map
+*.lst
+*.dep
+*.lnp
+*.htm
+*.build_log.htm
+*.sct
+*.bak
+JLinkLog.txt
+
+# Arduino
+build/
+
+# Python
+__pycache__/
+*.pyc
+cad/out/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

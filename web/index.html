@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0e1116">
+<title>RC car and games</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1116;--surface:#171b22;--raised:#242b36;--line:#3a4352;--ink:#e8ecf2;--muted:#a3adbb;--accent:#4da3ff;--on:#3dd68c;--wait:#ffc24b;--bad:#ff7b7f}
+*{box-sizing:border-box;min-width:0;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  display:flex;flex-direction:column;gap:12px;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+svg{display:block;fill:currentColor}
+
+header{display:flex;align-items:center;gap:16px;flex:none}
+#connect,.gconnect{height:52px;padding:0 24px;border-radius:26px;background:var(--accent);color:var(--bg);font-weight:700;white-space:nowrap;flex:none;touch-action:manipulation}
+[data-state=connecting] #connect,[data-state=connected] #connect,[data-board=wait] .gconnect,[data-board=on] .gconnect{background:var(--raised);color:var(--ink)}
+#status,.gstatus{flex:1;font-size:15px;line-height:20px;color:var(--muted);-webkit-user-select:text;user-select:text;display:flex;gap:10px;align-items:baseline}
+#status::before,.gstatus::before{content:"";width:10px;height:10px;border-radius:50%;background:#7c8796;flex:none}
+[data-state=connecting] #status::before{background:var(--wait)}
+[data-state=connected] #status::before{background:var(--on)}
+[data-board=wait] .gstatus::before{background:var(--wait)}
+[data-board=on] .gstatus::before{background:var(--on)}
+[data-problem] #status{color:var(--ink)}
+[data-problem] #status::before{background:var(--bad)}
+#all{height:44px;padding:0 4px;color:var(--accent);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;touch-action:manipulation;white-space:nowrap}
+
+nav{display:flex;gap:4px;flex:none;align-self:center;padding:4px;border-radius:26px;background:var(--surface)}
+nav button{position:relative;height:44px;padding:0 20px;border-radius:22px;color:var(--muted);font-weight:600;touch-action:manipulation;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--raised);color:var(--ink)}
+nav button i{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--hit,#ffa928);opacity:0}
+nav button.news i{opacity:1;animation:ping 1s infinite}
+@media (max-width:440px){nav{align-self:stretch}nav button{flex:1 1 auto;padding:0 8px;font-size:14px}nav button i{top:4px;right:4px}}
+@keyframes ping{50%{transform:scale(1.6);opacity:.4}}
+.win{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;transition:opacity .2s}
+body:not([data-state=connected]) main{opacity:.4}
+.box{container-type:size;display:grid;place-items:center}
+#pad{position:relative;width:min(100cqw,100cqh,380px);aspect-ratio:1;touch-action:none;cursor:pointer}
+#pad::before,#pad::after{content:"";position:absolute;background:var(--raised);border-radius:24px}
+#pad::before{inset:0 33.33%}
+#pad::after{inset:33.33% 0}
+.arm{position:absolute;width:33.34%;height:33.34%;border-radius:24px;display:grid;place-items:center;z-index:1}
+.arm svg{width:44%}
+.arm.on{background:radial-gradient(var(--accent),rgba(77,163,255,.35));color:#fff}
+#forward{left:33.33%;top:0}
+#backward{left:33.33%;bottom:0}#backward svg{transform:rotate(180deg)}
+#left{left:0;top:33.33%}#left svg{transform:rotate(270deg)}
+#right{right:0;top:33.33%}#right svg{transform:rotate(90deg)}
+
+#speed{display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);gap:8px;width:100%;max-width:380px;justify-self:center}
+#speed button{border:1.5px solid var(--line);border-radius:24px;background:var(--surface);font-size:19px;font-weight:700;touch-action:manipulation}
+#speed button:active:not(:disabled){background:var(--accent);border-color:var(--accent);color:var(--bg)}
+#speed button:disabled{color:var(--muted);cursor:default}
+#value{text-align:center;font-size:34px;line-height:44px;font-weight:800;font-variant-numeric:tabular-nums}
+#value small{font-size:15px;font-weight:500;color:var(--muted);margin-left:6px}
+
+/* Skee-ball window */
+.arena{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vmin;padding:12px 16px;
+  background:radial-gradient(ellipse at 50% 35%,#1f2a44 0,#121827 55%,var(--bg) 100%)}
+.arena>*{flex:none}
+.arena::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%,var(--hit,#ffa928),transparent 65%)}
+.arena.flash::after{animation:flash .7s ease-out}
+@keyframes flash{from{opacity:.55}to{opacity:0}}
+.label{font-size:15px;font-weight:700;letter-spacing:.02em;color:var(--muted)}
+#skState{font-size:clamp(17px,3.2vmin,26px);font-weight:700;min-height:1.3em;text-align:center}
+#skScore{font-size:clamp(60px,min(30vmin,100vh - 300px),260px);line-height:.95;font-weight:900;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#fff 15%,#ffd36b 55%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px rgba(255,170,60,.35))}
+#skScore.bump{animation:bump .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bump{30%{transform:scale(1.18)}}
+#skBar{width:min(520px,80%);height:12px;border-radius:6px;background:var(--raised);overflow:hidden}
+#skBar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#3dd68c,#4da3ff);transition:width .9s linear}
+#skBar.warn i{background:#ff5c64;animation:warn .5s infinite alternate}
+@keyframes warn{to{opacity:.4}}
+#skBest{font-size:16px;font-weight:600;color:var(--muted);min-height:1.4em}
+#skCar{font-size:16px;font-weight:700;color:var(--muted);min-height:1.4em}
+#skCar b{color:var(--ink)}
+#skCar.up b{color:#3dd68c;animation:bump .5s cubic-bezier(.2,1.6,.4,1);display:inline-block}
+#again{height:48px;padding:0 28px;border-radius:24px;background:var(--accent);color:var(--bg);font-weight:700;touch-action:manipulation}
+#skBest.new{color:#ffd36b}
+.pop{position:absolute;z-index:2;left:50%;top:24%;font-size:clamp(38px,10vmin,90px);font-weight:900;color:var(--hit);pointer-events:none;text-shadow:0 0 24px var(--hit);transform:translate(-50%,-50%)}
+.spark{position:absolute;left:50%;top:45%;width:12px;height:12px;border-radius:50%;background:var(--hit);pointer-events:none}
+
+/* Air hockey window */
+.rink{flex:1;min-height:0;border-radius:28px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:16px;
+  background:linear-gradient(90deg,rgba(77,163,255,.16),transparent 40%,transparent 60%,rgba(255,92,200,.16)),#121827}
+.player{display:grid;justify-items:center;gap:6px}
+.player b{font-size:clamp(90px,32vmin,280px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+#h1{color:#7cc0ff}#h2{color:#ff8ad8}
+.player b.bump{animation:bump .5s cubic-bezier(.2,1.6,.4,1)}
+.rink>span{font-size:clamp(50px,14vmin,120px);font-weight:900;color:var(--line)}
+
+/* Goal window */
+.goalbox{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;padding:16px;
+  background:radial-gradient(ellipse at 50% 40%,#1c3326 0,#121827 60%,var(--bg) 100%)}
+.goalbox>*{flex:none}
+#gWord{font-size:clamp(56px,min(32vmin,100vh - 260px,20vw),300px);line-height:1;font-weight:900;letter-spacing:.02em;color:var(--line);text-align:center}
+#gWord.small{font-size:clamp(30px,8vmin,64px);color:var(--muted)}
+.goalbox.goal{animation:goalbg 2.5s ease-out}
+@keyframes goalbg{0%,40%{background:radial-gradient(ellipse at 50% 40%,#2f8f55 0,#163a27 55%,var(--bg) 100%)}}
+.goalbox.goal #gWord{color:#fff;text-shadow:0 0 40px #3dd68c,0 0 12px #3dd68c;animation:goalword 2.5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes goalword{0%{transform:scale(.3)}15%{transform:scale(1.15)}25%,70%{transform:scale(1)}}
+#gCount{font-size:clamp(18px,3.4vmin,28px);font-weight:700;color:var(--muted);min-height:1.3em}
+#gWord.timeout{font-size:clamp(44px,min(26vmin,100vh - 300px,16vw),240px);color:#ffb347;text-shadow:0 0 30px rgba(255,170,60,.45)}
+.goalbox.timeout{background:radial-gradient(ellipse at 50% 40%,#3a2a12 0,#1d1a17 60%,var(--bg) 100%)}
+#gWait{font-size:clamp(20px,4vmin,34px);font-weight:800;color:#ffb347;min-height:1.3em;text-align:center}
+#gBar{width:min(520px,80%);height:14px;border-radius:7px;background:var(--raised);overflow:hidden}
+#gBar i{display:block;height:100%;width:0;border-radius:7px;background:#ffb347;transition:width .25s linear}
+
+/* Chase game: the chaser caught the escaper */
+#caught{position:fixed;inset:0;z-index:5;display:grid;place-items:center;align-content:center;gap:8px;pointer-events:none;text-align:center;
+  background:radial-gradient(ellipse at 50% 45%,rgba(255,92,100,.55),rgba(14,17,22,.85) 70%)}
+#caught b{font-size:clamp(64px,22vmin,220px);line-height:1;font-weight:900;color:#fff;text-shadow:0 0 40px #ff5c64,0 0 12px #ff5c64;animation:goalword 2.5s cubic-bezier(.2,1.6,.4,1)}
+#caught span{font-size:clamp(18px,3.4vmin,28px);font-weight:700;color:#ffd0d2}
+#catches{font-size:15px;font-weight:600;color:var(--muted);text-align:center;min-height:1.3em}
+
+@media (orientation:portrait){
+  header{flex-wrap:wrap;gap:10px 16px}
+  #status,.gstatus{flex:1 0 100%;min-height:60px}
+  #connect,.gconnect{flex:1}
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(160px,2fr) minmax(0,3fr);gap:16px}
+  #speed{order:-1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body data-state="off" data-board="off">
+<nav role="tablist" aria-label="Windows">
+  <button role="tab" id="tab-car" data-win="car" aria-selected="true">Car</button>
+  <button role="tab" id="tab-skee" data-win="skee" aria-selected="false">Skee-ball</button>
+  <button role="tab" id="tab-hockey" data-win="hockey" aria-selected="false">Air hockey<i></i></button>
+  <button role="tab" id="tab-goal" data-win="goal" aria-selected="false">Goal<i></i></button>
+</nav>
+<section class="win" id="car" role="tabpanel" aria-labelledby="tab-car">
+<header>
+  <button id="connect">Connect to car</button>
+  <div id="status" role="status"><span></span></div>
+  <button id="all" hidden>Show every port</button>
+</header>
+<main>
+  <div class="box"><div id="pad" role="group" aria-label="Hold an arrow to drive. Arrow keys work too.">
+    <div class="arm" id="forward"><svg viewBox="0 0 24 24"><path d="M12 4l9 14H3z"/></svg></div>
+    <div class="arm" id="left"><svg viewBox="0 0 24 24"><path d="M12 4l9 14H3z"/></svg></div>
+    <div class="arm" id="right"><svg viewBox="0 0 24 24"><path d="M12 4l9 14H3z"/></svg></div>
+    <div class="arm" id="backward"><svg viewBox="0 0 24 24"><path d="M12 4l9 14H3z"/></svg></div>
+  </div></div>
+  <div id="speed">
+    <button id="faster" disabled>Speed boost</button>
+    <div id="value">--<small>speed</small></div>
+    <button id="slower" disabled>Slow down</button>
+    <div id="catches"></div>
+  </div>
+</main>
+</section>
+
+<div id="caught" role="alert" hidden><b>CAUGHT!</b><span></span></div>
+
+<section class="win" id="skee" role="tabpanel" aria-labelledby="tab-skee" hidden>
+  <header>
+    <button class="gconnect">Connect game board</button>
+    <div class="gstatus" role="status"></div>
+  </header>
+  <div class="arena" id="skArena">
+    <div class="label">Skee-ball score</div>
+    <div id="skScore" aria-live="polite">0</div>
+    <div id="skState">Waiting for the game board</div>
+    <div id="skBar" hidden><i></i></div>
+    <div id="skBest"></div>
+    <button id="again" hidden>Play again</button>
+    <div id="skCar">Car not connected</div>
+  </div>
+</section>
+
+<section class="win" id="hockey" role="tabpanel" aria-labelledby="tab-hockey" hidden>
+  <header>
+    <button class="gconnect">Connect game board</button>
+    <div class="gstatus" role="status"></div>
+  </header>
+  <div class="rink" aria-live="polite">
+    <div class="player"><div class="label">Player 1</div><b id="h1">0</b></div>
+    <span>:</span>
+    <div class="player"><div class="label">Player 2</div><b id="h2">0</b></div>
+  </div>
+</section>
+
+<section class="win" id="goal" role="tabpanel" aria-labelledby="tab-goal" hidden>
+  <header>
+    <button class="gconnect">Connect game board</button>
+    <div class="gstatus" role="status"></div>
+  </header>
+  <div class="goalbox" id="gBox">
+    <div id="gWord" class="small" role="status" aria-live="assertive">Connect the game board to play</div>
+    <div id="gWait" aria-live="polite"></div>
+    <div id="gBar" hidden><i></i></div>
+    <div id="gCount"></div>
+  </div>
+</section>
+
+<script>
+"use strict";
+{
+/* One byte per command. They must match the car program (firmware/rc-car/Car_bluetooth.c).
+   Both cars run that program. In the chase game each player opens this page on
+   their own phone or laptop and connects to their own car: the chaser's page
+   shows CAUGHT! when its car catches the escaper. */
+const CMD = { forward: "F", backward: "D", left: "L", right: "R", stop: "S", faster: "+", slower: "-", ask: "?" };
+const HOLD_REPEAT_MS = 250;    // a held arrow is repeated; the car stops if the repeats end
+const BOOST_LETTERS = /[AB]/i;  // what the external boost module may send, one per boost
+const SERIAL_PORT_PROFILE = "00001101-0000-1000-8000-00805f9b34fb";   // what an HC-05 offers
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(done => setTimeout(done, ms));
+
+function status(text, problem = false) {
+  $("status").firstElementChild.textContent = text;
+  document.body.toggleAttribute("data-problem", problem);
+}
+
+/* ======================== Bluetooth ======================== */
+let link = null;               // the current connection, or null
+
+function setState(state) {
+  document.body.dataset.state = state;
+  $("connect").textContent = { off: "Connect to car", connecting: "Cancel", connected: "Disconnect" }[state];
+  if (state !== "connected") { letGo(); showSpeed(null); }
+  if (state !== "off") $("all").hidden = true;
+  keepAwake();
+}
+
+/** Opens Chrome's list. everyPort also shows wired and COM ports. */
+const pickPort = everyPort => navigator.serial.requestPort(everyPort ? {} : {
+  // Asking for Bluetooth makes Chrome check its permission and that Bluetooth is on
+  allowedBluetoothServiceClassIds: [SERIAL_PORT_PROFILE],
+  filters: [{ bluetoothServiceClassId: SERIAL_PORT_PROFILE }],
+});
+
+async function choose(everyPort) {
+  const blocked = whyBlocked();
+  if (blocked) return status(blocked, true);
+  let port;
+  try {
+    port = await pickPort(everyPort);
+  } catch (error) {
+    if (error.name === "NotFoundError") {
+      status("No module chosen. If the HC-05 was not in the list, pair it in this device's Bluetooth settings first.", true);
+      $("all").hidden = /Android/.test(navigator.userAgent);
+    } else {
+      status("The browser blocked the connection: " + error.message, true);
+    }
+    return;
+  }
+  if (port === booster?.port || port === boosterPick) {   // it was picked as the car this time
+    boosterPick = null;
+    await closeBooster();
+  }
+  connect(port);
+}
+
+function whyBlocked() {
+  if (self !== top) return "This is only a preview. Open the page in its own Chrome tab to connect.";
+  if (!isSecureContext) return "Browsers only allow Bluetooth on https:// pages. Open this page from an https:// address.";
+  if (!("serial" in navigator)) return "This browser can't reach an HC-05. Use Chrome on Android, or Chrome or Edge on a computer.";
+  return "";
+}
+
+async function connect(port) {
+  const me = link = { port, open: false, closed: false, queue: Promise.resolve(), waiting: 0, answered: false };
+  setState("connecting");
+  status("Connecting. This can take a few seconds.");
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await port.open({ baudRate: 9600 });
+      break;
+    } catch (error) {
+      if (me.closed) return;
+      if (attempt === 3) {
+        $("all").hidden = /Android/.test(navigator.userAgent);
+        return end(me, "Could not open the module. Check that the car is on and that no other phone, computer or app is connected to it. (" + error.message + ")");
+      }
+      await sleep(600);          // an HC-05 often refuses the first attempt
+      if (me.closed) return;
+    }
+  }
+  if (me.closed) return void port.close().catch(() => {});
+  me.open = true;
+  me.writer = port.writable.getWriter();
+  me.reader = port.readable.getReader();
+  setState("connected");
+  status("Connected. Waiting for the car to answer.");
+  checkCar(me);
+
+  let line = "";
+  const decoder = new TextDecoder("latin1");
+  try {
+    for (;;) {
+      const { value, done } = await me.reader.read();
+      if (done) break;
+      for (const char of decoder.decode(value)) {
+        if (char !== "\n") { line = (line + char).slice(-80); continue; }
+        if (!me.closed) onLine(me, line.trim());
+        line = "";
+      }
+    }
+  } catch {}
+  end(me, "The connection to the car was lost.");
+}
+
+/** An open port does not prove that the car is there, so ask it. */
+async function checkCar(me) {
+  for (let i = 0; i < 4; i++) {
+    send(CMD.ask);
+    await sleep(800);
+    if (me.closed || me.answered) return;
+  }
+  status("The module opened, but the car does not answer. Check the wires (module TX to PA10, module RX to PA9) and that the rc-car program is on the car.", true);
+}
+
+function onLine(me, text) {
+  console.log("Car:", text);
+  const speed = /^Speed (\d+)% ?(min|max)?/.exec(text);
+  if (speed) {
+    const first = !me.answered;
+    me.answered = true;
+    carStatus();
+    showSpeed(speed[1], speed[2]);
+  } else if (/Unknown command/.test(text)) {
+    me.answered = true;
+    status("Connected, but the car has an older program. Load the rc-car program onto it.", true);
+  } else if (/^Caught/.test(text)) {
+    caught();
+  } else if (/No signal/.test(text)) {
+    status("The signal dropped for a moment, so the car stopped itself.", true);
+  } else if (/ready/i.test(text)) {
+    if (/chaser/i.test(text)) carRole = "chaser"; else if (/escaper/i.test(text)) carRole = "escaper";
+    status("The car restarted. If this happens while driving, its battery is weak.", true);
+    send(CMD.ask);
+  }
+}
+
+/** Writes in order, one at a time, so a stop can never overtake the command before it. */
+function send(text) {
+  const me = link;
+  if (!me?.open) return;
+  me.waiting++;
+  me.queue = me.queue.then(async () => {
+    try {
+      if (!me.closed) await me.writer.write(new TextEncoder().encode(text));
+    } catch {
+      end(me, "The connection to the car was lost.");
+    }
+    me.waiting--;
+  });
+  return me.queue;
+}
+
+/** Without a problem text, the user asked for it. */
+function end(me, problem = "") {
+  if (me.closed) return;
+  me.closed = true;
+  if (link === me) {
+    link = null;
+    setState("off");
+    status(problem || "Not connected.", !!problem);
+  }
+  (async () => {
+    await Promise.race([sleep(500), Promise.allSettled([me.reader?.cancel(), me.writer?.abort()])]);
+    try { me.reader?.releaseLock(); } catch {}
+    try { me.writer?.releaseLock(); } catch {}
+    await me.port.close().catch(() => {});
+  })();
+}
+
+$("connect").onclick = async () => {
+  const me = link;
+  if (!me) return choose(false);
+  if (me.open) {
+    letGo();
+    await Promise.race([Promise.resolve(send(CMD.stop)).then(() => sleep(80)), sleep(300)]);
+  }
+  end(me);
+};
+$("all").onclick = () => choose(true);
+
+/* ======================== Chase game ========================
+   The chaser car sends "Caught!" when it has stayed within 15 cm of the
+   escaper for 2 s. It then brakes and ignores the arrows for 2.5 s; the next
+   round starts once the escaper is more than 15 cm away for 1 s. */
+const CAUGHT_SHOW_MS = 2500;
+let carRole = "";              // "chaser" or "escaper", once the car has said so
+let catches = 0, caughtTimer = 0;
+function caught() {
+  carRole = "chaser";
+  catches++;
+  $("catches").textContent = "Catches: " + catches;
+  const banner = $("caught");
+  banner.lastElementChild.textContent = catches === 1 ? "First catch! The chaser pauses for 2.5 s"
+    : "Catch number " + catches + ". The chaser pauses for 2.5 s";
+  banner.hidden = false;
+  const word = banner.firstElementChild;
+  word.style.animation = "none"; void word.offsetWidth; word.style.animation = "";
+  clearTimeout(caughtTimer);
+  caughtTimer = setTimeout(() => banner.hidden = true, CAUGHT_SHOW_MS);
+  try { navigator.vibrate?.([120, 60, 120, 60, 300]); } catch {}
+}
+
+/* ======================== Game board ========================
+   The arcade board's HC-05 (firmware/game-hub/arcade_hub.c: skee-ball, air
+   hockey, the arcade cabinet and the goalkeeper). It sends:
+     A                                     one speed boost for the car: a skee-ball hit,
+                                           a won air-hockey match, a solved Memory
+                                           round or a goal past the goalkeeper
+     #S,state,score,points,left,total,best skee-ball: after every ball and once a second
+     #H,state,p1,p2                        air hockey: after every change and every 2 s
+     #G,state,goals[,left]                 goalkeeper: after every goal and every 2 s
+                                           (state P = playing, W = timeout after a goal:
+                                           no goal counts; left = seconds of it left, sent
+                                           every second)
+   It is kept apart from the car link: if it is missing or fails, driving goes on.
+   The page never tries to reach the game board by itself: on Windows, every
+   attempt to reach a Bluetooth module that is off or out of range ties up the
+   radio for several seconds and cuts the car off. It only connects when
+   Connect game board is pressed, and if the link is lost it stays off. */
+let booster = null;            // { port, ready, closed, reader, since }
+let boosterPick = null;        // picked since the page was opened
+let boosterEveryPort = false;
+let boosterError = "";         // why the last attempt failed
+let lastScoreAt = 0;           // when the last score line arrived
+
+function carStatus() {
+  if (!link?.answered) return;
+  status(booster?.ready ? "Connected to the car and the game board."
+    : booster ? "Connected to the car. Connecting to the game board."
+    : boosterError ? "Connected to the car. The game board did not connect: " + boosterError + " Tap here to choose it again."
+    : "Connected to the car. Tap here to add the game board.");
+  if (carRole) $("status").firstElementChild.textContent += carRole === "chaser" ? " (chaser car)" : " (escaper car)";
+}
+
+function boardStatus(carToo = true) {
+  const quiet = booster?.ready && performance.now() - Math.max(lastScoreAt, booster.since) > 5000;
+  const text = booster?.ready ? (quiet && !lastScoreAt
+      ? "Connected, but no scores arrive. Load the new program onto the game board."
+      : "Connected to the game board.")
+    : booster ? "Connecting to the game board. This can take a few seconds, and the car may pause meanwhile."
+    : boosterError ? "Not connected: " + boosterError
+    : "Not connected. Press Connect game board to connect it.";
+  document.querySelectorAll(".gstatus").forEach(el => el.textContent = text);
+  document.querySelectorAll(".gconnect").forEach(el =>
+    el.textContent = booster?.ready ? "Disconnect" : booster ? "Cancel" : "Connect game board");
+  document.body.dataset.board = booster?.ready ? "on" : booster ? "wait" : "off";
+  if (carToo) carStatus();
+}
+setInterval(() => boardStatus(false), 1000);
+
+/** Chrome's errors, in words that say what to do. */
+function boardProblem(error) {
+  if (/Failed to open/i.test(error)) return "Windows refused to open it. Close any other tab, app or phone that is using the game board's module, then try again.";
+  return error.replace(/^Failed to execute 'open' on 'SerialPort': /, "");
+}
+
+async function chooseBoard() {
+  const blocked = whyBlocked();
+  if (blocked) { boosterError = blocked; return boardStatus(); }
+  if (booster && !booster.ready) {           // an attempt that hangs must not block a new one
+    booster.closed = true;
+    booster = null;
+  }
+  let port;
+  try {
+    port = await pickPort(boosterEveryPort);
+  } catch {
+    boosterEveryPort = !/Android/.test(navigator.userAgent);   // not in the list: show every port next time
+    boosterError = "no module chosen. If it was not in the list, pair it first" +
+      (boosterEveryPort ? "; the next try also shows COM ports." : ".");
+    return boardStatus();
+  }
+  if (port === link?.port) {
+    boosterError = "that is the car's module. Choose the other one.";
+    return boardStatus();
+  }
+  boosterPick = port;
+  boosterError = "";
+  await closeBooster();
+  openBooster(port);
+}
+
+$("status").onclick = () => { if (link?.answered && !booster?.ready) chooseBoard(); };
+document.querySelectorAll(".gconnect").forEach(button => button.onclick = () => {
+  if (!booster) return chooseBoard();
+  if (!booster.ready) { booster.closed = true; booster = null; boardStatus(); }
+  else closeBooster();
+});
+
+async function openBooster(port) {
+  const me = booster = { port, ready: false, closed: false };
+  console.log("Game board: opening", port.getInfo());
+  boardStatus();
+  let problem = "";
+  try {
+    const opening = port.open({ baudRate: 9600 });
+    const result = await Promise.race([opening.then(() => "open"), sleep(15000).then(() => "timeout")]);
+    if (result === "timeout") {
+      problem = "it did not answer within 15 seconds. Check that it is powered and not connected to another device.";
+      opening.then(() => port.close()).catch(() => {});   // close it if it opens later
+    }
+  } catch (error) {
+    problem = boardProblem(error.message || String(error));
+  }
+  if (problem || me.closed) {
+    if (!problem) port.close().catch(() => {});
+    console.log("Game board: not connected:", problem || "cancelled");
+    if (booster === me) { booster = null; boosterError = problem; }
+    boardStatus();
+    return false;
+  }
+  me.reader = port.readable.getReader();
+  me.ready = true;
+  me.since = performance.now();
+  boosterError = "";
+  console.log("Game board: connected");
+  boardStatus();
+  readBooster(me);
+  return true;
+}
+
+async function readBooster(me) {
+  const decoder = new TextDecoder("latin1");
+  let line = null;                           // inside a "#..." score line
+  try {
+    for (;;) {
+      const { value, done } = await me.reader.read();
+      if (done) break;
+      const text = decoder.decode(value);
+      console.log("Game board:", JSON.stringify(text));
+      for (const char of text) {
+        if (me.closed) break;
+        if (line !== null) {
+          if (char === "\n") { onBoardLine(line.trim()); line = null; }
+          else if ((line += char).length > 60) line = null;       // garbage: drop it
+        } else if (char === "#") {
+          line = "";
+        } else if (BOOST_LETTERS.test(char)) {
+          send(CMD.faster);                  // every boost letter is one boost
+        }
+      }
+    }
+  } catch {}
+  console.log("Game board: connection ended");
+  if (!me.closed) {
+    boosterError = "the connection was lost. Press Connect game board to connect it again.";
+    closeBooster();
+  }
+}
+
+async function closeBooster() {
+  const me = booster;
+  if (!me) return;
+  me.closed = true;
+  if (!me.ready) return;       // still opening: openBooster closes it
+  booster = null;
+  boardStatus();
+  await Promise.race([sleep(500), Promise.resolve(me.reader.cancel()).catch(() => {})]);
+  try { me.reader.releaseLock(); } catch {}
+  await me.port.close().catch(() => {});
+}
+
+function onBoardLine(text) {
+  const f = text.split(",");
+  const n = f.slice(2).map(Number);
+  if (n.some(x => !Number.isFinite(x) || x < 0)) return;
+  if (f[0] === "S" && n.length >= 5) showSkee(f[1], n[0], n[1], n[2], n[3], n[4]);
+  else if (f[0] === "H" && n.length >= 2) showHockey(n[0], n[1]);
+  else if (f[0] === "G" && n.length >= 1) showGoal(f[1], n[0], n[1]);
+  else return;
+  lastScoreAt = performance.now();
+}
+
+/* ======================== Skee-ball window ========================
+   The window runs its own game: every time it is opened, the score goes back
+   to 0 and a new 60 s timer starts as soon as the board's START is on. Balls
+   always boost the car, also from other windows and after time is up, and a
+   new game never takes a boost back. */
+const SKEE_GAME_S = 60;
+const HOLE_COLOURS = { 10: "#4da3ff", 20: "#3dd68c", 50: "#ffa928", 100: "#ff5cc8" };
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let skShown = 0, skFrame = 0;
+let skBoard = "";              // the board's skee-ball state: I (START off) or P (on)
+let game = null;               // { score, start, over } while the window is open
+let skBest = 0;
+try { skBest = +localStorage.getItem("rc-skee-best") || 0; } catch {}
+
+function newGame() {
+  game = { score: 0, start: 0, over: false };
+  skShown = 0;
+  cancelAnimationFrame(skFrame);
+  $("skScore").textContent = "0";
+  if (skBoard === "P") game.start = performance.now();
+  renderSkee();
+}
+
+/** Board line: state, the board's count (not used), points of the ball just scored. */
+function showSkee(state, boardScore, points) {
+  skBoard = state;
+  if (!game) return;
+  if (state !== "P" && game.start && !game.over) newGame();      // START switched off mid-game
+  if (state === "P" && !game.start && !game.over) game.start = performance.now();
+  if (points > 0 && game.start && !game.over) {
+    game.score += points;
+    celebrate(points);
+    countTo(game.score);
+  }
+  renderSkee();
+}
+
+function renderSkee() {
+  if (!game) return;
+  let text, left = 0;
+  if (game.over) text = "Time's up! Final score";
+  else if (game.start) {
+    left = Math.max(0, Math.ceil(SKEE_GAME_S - (performance.now() - game.start) / 1000));
+    text = left + (left === 1 ? " second" : " seconds") + " left";
+  }
+  else text = booster?.ready ? "Turn START on to play" : "Connect the game board to play";
+  $("skState").textContent = text;
+  const bar = $("skBar");
+  bar.hidden = !game.start || game.over;
+  bar.firstChild.style.width = left / SKEE_GAME_S * 100 + "%";
+  bar.classList.toggle("warn", left <= 10);
+  const record = game.over && game.record;
+  $("skBest").textContent = record ? "New best score!" : skBest ? "Best " + skBest : "";
+  $("skBest").classList.toggle("new", record);
+  $("again").hidden = !game.over;
+}
+
+setInterval(() => {
+  if (game?.start && !game.over && performance.now() - game.start >= SKEE_GAME_S * 1000) {
+    game.over = true;
+    if (game.score > skBest) {
+      skBest = game.score;
+      game.record = true;
+      try { localStorage.setItem("rc-skee-best", String(skBest)); } catch {}
+    }
+  }
+  renderSkee();
+}, 250);
+
+$("again").onclick = newGame;
+
+/** The car's speed, shown in the Skee-ball window so you can see each boost. */
+let carPercent = null;
+function showCarSpeed(percent) {
+  const el = $("skCar");
+  if (!percent) {
+    el.textContent = "Car not connected";
+  } else {
+    el.textContent = "Car speed ";
+    const value = document.createElement("b");
+    value.textContent = percent + "%";
+    el.append(value);
+    if (carPercent && +percent > +carPercent && !calm.matches) {
+      el.classList.remove("up"); void el.offsetWidth; el.classList.add("up");
+    }
+  }
+  carPercent = percent;
+}
+
+function countTo(score) {
+  cancelAnimationFrame(skFrame);
+  if (score <= skShown || calm.matches || document.hidden) {   // new game, or nothing to animate
+    skShown = score;
+    $("skScore").textContent = score;
+    return;
+  }
+  const start = skShown, t0 = performance.now();
+  const tick = now => {
+    const k = Math.min(1, (now - t0) / 450);
+    skShown = Math.round(start + (score - start) * (1 - (1 - k) ** 3));
+    $("skScore").textContent = skShown;
+    if (k < 1) skFrame = requestAnimationFrame(tick);
+  };
+  skFrame = requestAnimationFrame(tick);
+}
+
+function celebrate(points) {
+  const colour = HOLE_COLOURS[points] || "#4da3ff";
+  const arena = $("skArena");
+  arena.style.setProperty("--hit", colour);
+  if (calm.matches) return;
+  arena.classList.remove("flash"); void arena.offsetWidth; arena.classList.add("flash");
+  $("skScore").classList.remove("bump"); void arena.offsetWidth; $("skScore").classList.add("bump");
+  const pop = document.createElement("div");
+  pop.className = "pop";
+  pop.textContent = "+" + points;
+  arena.append(pop);
+  pop.animate([{ transform: "translate(-50%,-50%) scale(.6)", opacity: 0 },
+               { transform: "translate(-50%,-120%) scale(1.15)", opacity: 1, offset: .25 },
+               { transform: "translate(-50%,-260%) scale(1)", opacity: 0 }], 1100).finished.then(() => pop.remove());
+  const sparks = points >= 100 ? 22 : points >= 50 ? 16 : 10;
+  for (let i = 0; i < sparks; i++) {
+    const spark = document.createElement("i");
+    spark.className = "spark";
+    arena.append(spark);
+    const angle = i / sparks * 2 * Math.PI + Math.random() * .4, far = 90 + Math.random() * 140;
+    spark.animate([{ transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+                   { transform: `translate(calc(-50% + ${Math.cos(angle) * far}px), calc(-50% + ${Math.sin(angle) * far}px)) scale(.2)`, opacity: 0 }],
+                  { duration: 700 + Math.random() * 300, easing: "cubic-bezier(.1,.8,.3,1)" }).finished.then(() => spark.remove());
+  }
+}
+
+/* ======================== Air hockey window ======================== */
+let hockey = null;
+function showHockey(p1, p2) {
+  for (const [id, value, old] of [["h1", p1, hockey?.[0]], ["h2", p2, hockey?.[1]]]) {
+    $(id).textContent = value;
+    if (old !== undefined && value > old && !calm.matches) {
+      $(id).classList.remove("bump"); void $(id).offsetWidth; $(id).classList.add("bump");
+      if (current !== "hockey") $("tab-hockey").classList.add("news");
+    }
+  }
+  hockey = [p1, p2];
+}
+
+/* ======================== Goal window ========================
+   Says GOAL! for a few seconds every time the board counts a goal. After a
+   goal the board accepts no new goal for 8 s: the window shows TIMEOUT with
+   the seconds left and a bar that runs down, then "Shoot!" again. */
+const GOAL_SHOW_MS = 2500;
+const GOAL_TIMEOUT_S = 8;      // used only if the board does not send the seconds left
+let goals = null, goalState = "", goalShowUntil = 0, waitUntil = 0, waitTotal = GOAL_TIMEOUT_S * 1000;
+function showGoal(state, count, left) {
+  const now = performance.now();
+  const scored = goals !== null && count > goals;
+  goals = count;
+  goalState = state;
+  if (state === "W") {
+    if (Number.isFinite(left)) {             // the board says how many seconds are left (rounded up)
+      const end = now + left * 1000;
+      if (!(waitUntil > end - 1000 && waitUntil <= end)) waitUntil = end - 500;
+    } else if (scored || !waitUntil) {
+      waitUntil = now + GOAL_TIMEOUT_S * 1000;
+    }
+    if (scored) waitTotal = Math.max(1000, waitUntil - now);
+  } else {
+    waitUntil = 0;
+  }
+  if (scored) {
+    goalShowUntil = now + GOAL_SHOW_MS;
+    const box = $("gBox");
+    box.classList.remove("goal"); void box.offsetWidth; box.classList.add("goal");
+    if (current !== "goal") $("tab-goal").classList.add("news");
+    try { navigator.vibrate?.([60, 40, 60]); } catch {}
+  }
+  renderGoal();
+}
+function renderGoal() {
+  const now = performance.now(), word = $("gWord"), box = $("gBox");
+  const celebrating = now < goalShowUntil;
+  const waitMs = waitUntil ? Math.max(0, waitUntil - now) : 0;
+  const waitLeft = Math.ceil(waitMs / 1000);
+  if (!celebrating) box.classList.remove("goal");
+  let text, look = "small";
+  if (celebrating) { text = "GOAL!"; look = ""; }
+  else if (waitLeft > 0) { text = "TIMEOUT"; look = "timeout"; }
+  else if (goals !== null) text = "Shoot!";
+  else if (booster?.ready) text = performance.now() - booster.since > 5000
+    ? "No goalkeeper data. Load the latest arcade_hub.c onto the game board."
+    : "Waiting for the game board";
+  else text = "Connect the game board to play";
+  if (word.textContent !== text) word.textContent = text;
+  if (word.className !== look) word.className = look;
+  box.classList.toggle("timeout", !celebrating && waitLeft > 0);
+  $("gWait").textContent = waitLeft > 0 ? "Next shot in " + waitLeft + (waitLeft === 1 ? " second" : " seconds") : "";
+  $("gBar").hidden = !(waitLeft > 0);
+  $("gBar").firstChild.style.width = Math.min(100, waitMs / waitTotal * 100) + "%";
+  $("gCount").textContent = goals === null ? "" : "Goals: " + goals;
+}
+setInterval(renderGoal, 250);
+
+/* ======================== Windows ======================== */
+let current = "car";
+function showWindow(name) {
+  current = name;
+  for (const tab of document.querySelectorAll("nav button")) {
+    const on = tab.dataset.win === name;
+    tab.setAttribute("aria-selected", on);
+    $(tab.dataset.win).hidden = !on;
+    if (on) tab.classList.remove("news");
+  }
+  if (name !== "car") letGo();               // never keep driving out of sight
+  if (name === "skee") newGame();            // a fresh game every time the window opens
+  else game = null;
+  try { localStorage.setItem("rc-window", name); } catch {}
+}
+document.querySelectorAll("nav button").forEach(tab => tab.onclick = () => showWindow(tab.dataset.win));
+
+/* ======================== Driving ========================
+   The car moves as long as an arrow is held. With two fingers the newest one counts, and letting
+   go of it returns to the other one. */
+const held = new Map();        // finger or key -> arrow, oldest first
+let motion = null, timer = 0;
+
+function update() {
+  const wanted = document.body.dataset.state === "connected" ? [...held.values()].filter(Boolean).at(-1) ?? null : null;
+  if (wanted === motion) return;
+  motion = wanted;
+  clearInterval(timer);
+  for (const id of ["forward", "backward", "left", "right"]) $(id).classList.toggle("on", id === motion);
+  send(motion ? CMD[motion] : CMD.stop);
+  if (motion) {
+    try { navigator.vibrate?.(15); } catch {}
+    timer = setInterval(() => { if (!link?.waiting) send(CMD[motion]); }, HOLD_REPEAT_MS);
+  }
+}
+function letGo() { held.clear(); update(); }
+
+/** Which arrow is under the finger. The middle keeps the current one, so sliding across it is smooth. */
+function arrowAt(event, current) {
+  const box = $("pad").getBoundingClientRect();
+  const column = Math.floor((event.clientX - box.left) / box.width * 3);
+  const row = Math.floor((event.clientY - box.top) / box.height * 3);
+  return { "1,0": "forward", "1,2": "backward", "0,1": "left", "2,1": "right", "1,1": current }[column + "," + row] ?? null;
+}
+$("pad").addEventListener("pointerdown", event => {
+  if (event.button > 0) return;
+  $("pad").setPointerCapture(event.pointerId);
+  held.set(event.pointerId, arrowAt(event, null));
+  update();
+});
+$("pad").addEventListener("pointermove", event => {
+  if (!held.has(event.pointerId)) return;
+  held.set(event.pointerId, arrowAt(event, held.get(event.pointerId)));
+  update();
+});
+for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  $("pad").addEventListener(type, event => { if (held.delete(event.pointerId)) update(); });
+}
+
+const keys = { ArrowUp: "forward", ArrowDown: "backward", ArrowLeft: "left", ArrowRight: "right" };
+addEventListener("keydown", event => {
+  if (!keys[event.key] || current !== "car") return;
+  event.preventDefault();
+  if (!event.repeat) { held.set(event.key, keys[event.key]); update(); }
+});
+addEventListener("keyup", event => { if (held.delete(event.key)) update(); });
+
+/* Never leave the car driving when the page loses focus or is hidden */
+addEventListener("blur", letGo);
+addEventListener("pagehide", letGo);
+document.addEventListener("visibilitychange", () => { if (document.hidden) letGo(); else keepAwake(); });
+addEventListener("contextmenu", event => event.preventDefault());
+
+/* ======================== Speed ======================== */
+function showSpeed(percent, limit) {
+  showCarSpeed(percent);
+  $("value").firstChild.textContent = percent ? percent + "%" : "--";
+  $("faster").disabled = !percent || limit === "max";
+  $("slower").disabled = !percent || limit === "min";
+}
+$("faster").onclick = () => send(CMD.faster);
+$("slower").onclick = () => send(CMD.slower);
+
+/* Keep the screen on while connected */
+let wakeLock = null;
+async function keepAwake() {
+  try {
+    if (document.body.dataset.state === "connected" && !document.hidden) {
+      if (!wakeLock || wakeLock.released) wakeLock = await navigator.wakeLock?.request("screen");
+    } else {
+      const old = wakeLock;
+      wakeLock = null;
+      await old?.release();
+    }
+  } catch {}
+}
+
+status(whyBlocked() || "Not connected. Pair the HC-05 with this device first.", !!whyBlocked());
+boardStatus(false);
+try { const saved = localStorage.getItem("rc-window"); if (saved && $(saved)?.classList.contains("win")) showWindow(saved); } catch {}
+}
+</script>
+</body>
+</html>
