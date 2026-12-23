@@ -10,3 +10,6 @@
 *.gif binary
 *.mp4 binary
 *.dxf text eol=crlf
+
+# GitHub language stats: the boost sound is sample data, not code
+firmware/rc-car/sound_data.s linguist-generated
