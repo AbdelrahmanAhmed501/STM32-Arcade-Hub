@@ -1,19 +1,17 @@
+<p align="center"><img src="media/banner.jpg" width="100%" alt="STM32 Arcade Hub: an arcade cabinet, air hockey, skee-ball, a hand-built 16×16 LED matrix and a Bluetooth RC car"></p>
+
 <div align="center">
-
-# STM32 Arcade Hub
-
-**Four arcade games, two Bluetooth RC cars and one web controller.<br>
-Every point you score in the arcade makes your car faster.**
 
 ![STM32F401](https://img.shields.io/badge/MCU-STM32F401%20Black%20Pill-03234B?logo=stmicroelectronics&logoColor=white)
 ![ARM assembly](https://img.shields.io/badge/ARM-Thumb--2%20assembly-0091BD?logo=arm&logoColor=white)
+![C](https://img.shields.io/badge/C-register%20level-A8B9CC?logo=c&logoColor=white)
 ![Keil](https://img.shields.io/badge/IDE-Keil%20%C2%B5Vision%205-1f6feb)
 ![Web Serial](https://img.shields.io/badge/Web-Web%20Serial%20API-4285F4?logo=googlechrome&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
-*Cairo University, Faculty of Engineering · CMPS201 Microprocessors · Fall 2026*
+**[Project website](https://abdelrahmanahmed501.github.io/STM32-Arcade-Hub/)** &nbsp;·&nbsp; **[Web controller](https://abdelrahmanahmed501.github.io/STM32-Arcade-Hub/web/)** &nbsp;·&nbsp; **[3D enclosure viewer](https://abdelrahmanahmed501.github.io/STM32-Arcade-Hub/cad/viewer/)** &nbsp;·&nbsp; **[Air hockey video](media/videos/air-hockey-match.mp4)**
 
-<img src="media/photos/overview-top-down.jpg" width="420" alt="The whole arcade from above: air hockey, skee-ball, the arcade cabinet and both RC cars on one base board">
+*Cairo University, Faculty of Engineering · CMPS201 Microprocessors · Fall 2026*
 
 </div>
 
@@ -34,15 +32,28 @@ Next to the arcade are **two RC cars**, each with its own Black Pill, Bluetooth 
 
 **What ties it together:** every achievement in the arcade sends a boost over Bluetooth, and the web page passes it on to the car. A skee-ball hit, a solved Memory round or a goal past the keeper each speeds your car up. So you play the arcade to win the race.
 
-<div align="center">
-<img src="media/gifs/air-hockey.gif" height="190" alt="Air hockey match">
-<img src="media/gifs/skee-ball.gif" height="190" alt="Skee-ball throw">
-<img src="media/gifs/led-matrix.gif" height="190" alt="The 16x16 LED matrix lighting up">
-<img src="media/gifs/car-driving.gif" height="190" alt="RC car driving">
-</div>
+<p align="center">
+<img src="media/gifs/air-hockey.gif" height="230" alt="An air hockey match on the table">
+<img src="media/gifs/skee-ball.gif" height="230" alt="A skee-ball throw scoring">
+</p>
+
+## Skills demonstrated
+
+| Area | What we did |
+|---|---|
+| **Embedded C** | Register-level drivers with no HAL: clocks, GPIO, timers, USART, I2C, SysTick and interrupts on an STM32F401 |
+| **ARM assembly** | The cars' motors, PWM, speed control, 8 kHz audio playback and 1 ms tick, and the whole goalkeeper game, in Thumb-2 assembly that interoperates with C through the AAPCS |
+| **Real-time design** | Four games on one MCU: 1 ms interrupt-driven input sampling, debouncing and non-blocking state machines |
+| **Hardware design** | A 256-LED matrix built from four chained MAX7219 modules on one 3-wire bus, home-made IR break-beam sensors, a central power hub and relay drive for a 12 V fan |
+| **Communication** | A Bluetooth (HC-05) protocol between the game hub, a browser and two cars, with ring buffers, a send queue and fail-safe timeouts |
+| **Sensors and control** | Two-ultrasonic catch detection with dropout tolerance, servo control with hardware PWM, and motor control with brake-before-reverse |
+| **Web** | A single-page controller using the Web Serial API: touch driving, live scoreboards and animations |
+| **Mechanical / CAD** | A parametric Python generator for laser-cut enclosures: finger joints, kerf compensation and nested DXF/SVG sheets |
+| **Teamwork** | Four engineers splitting hardware, firmware, web and fabrication, then integrating everything into one system |
 
 ## Contents
 
+- [Skills demonstrated](#skills-demonstrated)
 - [System architecture](#system-architecture)
 - [The games](#the-games)
 - [The cars and the chase game](#the-cars-and-the-chase-game)
@@ -229,20 +240,22 @@ STM32-Arcade-Hub/
 | Web controller | Chrome on Android, or Chrome / Edge on a computer | Pair the HC-05 in the device's Bluetooth settings (PIN `1234`). Open `web/index.html` from an `https://` address (GitHub Pages works). Connect to your car, then optionally to the game board. |
 | Enclosures | Python 3 | `cd cad && python3 -m arcadecad.build out` |
 
+All C sources compile with **zero warnings** (`-Wall -Wextra`) for the Cortex-M4 against Keil's STM32F4 device headers, and every symbol shared between the C and assembly files resolves.
+
 Full pinouts and wiring are in [`docs/hardware.md`](docs/hardware.md).
 
 ## Gallery
 
 <table>
 <tr>
-<td><img src="media/photos/overview-setup.jpg" alt="The full setup with laptop, both cars and all games"></td>
-<td><img src="media/photos/led-matrix-soldering.jpg" alt="Wiring the LED matrix perfboard"></td>
-<td><img src="media/photos/arcade-cabinet-controls-uno.jpg" alt="Arcade cabinet controls"></td>
+<td width="33%"><img src="media/photos/overview-top-down.jpg" alt="The whole arcade and both cars from above"></td>
+<td width="33%"><img src="media/photos/overview-setup.jpg" alt="The full setup with the laptop, both cars and the games"></td>
+<td width="33%"><img src="media/photos/overview-outdoor.jpg" alt="The arcade assembled for the demo"></td>
 </tr>
 <tr>
-<td><img src="media/photos/car-chaser-side.jpg" alt="The chaser car on top of the cabinet"></td>
-<td><img src="media/photos/team-at-work.jpg" alt="The team assembling the games"></td>
-<td><img src="media/photos/overview-outdoor.jpg" alt="The arcade assembled for the demo"></td>
+<td><img src="media/photos/air-hockey-demo-day.jpg" alt="Air hockey next to the skee-ball and the cabinet"></td>
+<td><img src="media/photos/car-chaser-side.jpg" alt="The chaser car on top of the skee-ball"></td>
+<td><img src="media/photos/arcade-cabinet-controls-uno.jpg" alt="Arcade cabinet controls and wiring"></td>
 </tr>
 </table>
 
@@ -251,9 +264,6 @@ Full pinouts and wiring are in [`docs/hardware.md`](docs/hardware.md).
 - [Air hockey match](media/videos/air-hockey-match.mp4)
 - [START / RESET and the fan](media/videos/air-hockey-start-reset.mp4)
 - [Skee-ball](media/videos/skee-ball-demo.mp4)
-- [Driving the car](media/videos/car-driving.mp4)
-- [First light of the 16×16 matrix](media/videos/led-matrix-first-light.mp4)
-- [Walk around the full setup](media/videos/full-setup-walkaround.mp4)
 
 ## Team
 
